@@ -13,7 +13,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient<ApiClient>(client =>
 {
     client.BaseAddress = new Uri("https+http://api");
-});
+}).AddServiceDiscovery();
 
 var app = builder.Build();
 

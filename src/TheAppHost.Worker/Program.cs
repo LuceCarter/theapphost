@@ -7,23 +7,35 @@ using System.ClientModel;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddMongoDBClient("apphost-db");
+builder.AddMongoDBClient("mongodb");
 builder.AddRedisClient("cache");
 
 builder.Services.AddDataServices();
 
-builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(sp =>
-{
-    var config = sp.GetRequiredService<IConfiguration>();
-    var endpoint = config["AzureOpenAI:Endpoint"]!;
-    var apiKey = config["AzureOpenAI:ApiKey"]!;
-    var deployment = config["AzureOpenAI:EmbeddingDeployment"] ?? "text-embedding-3-small";
+var endpoint = builder.Configuration["AzureOpenAI:Endpoint"];
+var apiKey = builder.Configuration["AzureOpenAI:ApiKey"];
+var deployment = builder.Configuration["AzureOpenAI:EmbeddingDeployment"]
+    ?? "text-embedding-3-small";
 
-    return new AzureOpenAIClient(
-            new Uri(endpoint),
-            new ApiKeyCredential(apiKey))
-        .AsEmbeddingGenerator(deployment);
-});
+if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
+{
+    builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(sp =>
+        new AzureOpenAIClient(
+                new Uri(endpoint),
+                new ApiKeyCredential(apiKey))
+            .AsEmbeddingGenerator(deployment));
+}
+else
+{
+    // Log a warning but don't crash — embedding generation will be skipped
+    builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+        sp =>
+        {
+            sp.GetRequiredService<ILogger<Program>>()
+              .LogWarning("Azure OpenAI not configured — embedding generation disabled");
+            return null!;
+        });
+}
 
 builder.Services.AddHttpClient("github", client =>
 {

@@ -5,7 +5,7 @@ using TheAppHost.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddMongoDBClient("apphost-db");
+builder.AddMongoDBClient("mongodb");
 builder.AddRedisClient("cache");
 
 builder.Services.AddDataServices();

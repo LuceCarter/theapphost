@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using MongoDB.Driver;
 using TheAppHost.Data.Models;
 
@@ -7,9 +8,10 @@ public class DatabaseService
 {
     private readonly IMongoDatabase _db;
 
-    public DatabaseService(IMongoClient client)
+    public DatabaseService(IMongoClient client, IConfiguration config)
     {
-        _db = client.GetDatabase("apphost-db");
+        var dbName = config["MongoDB:DatabaseName"] ?? "apphost-db";
+    _db = client.GetDatabase(dbName);
     }
 
     public IMongoCollection<NewsletterIssue> NewsletterIssues =>

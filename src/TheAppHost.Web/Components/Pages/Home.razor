@@ -6,6 +6,11 @@
 
 <PageTitle>The App Host — Aspire community newsletter and release tracker</PageTitle>
 
+@if (_loadError)
+{
+    <p class="empty">Unable to load content right now — please try again shortly.</p>
+}
+
 <section class="hero">
     <div class="hero-content">
         <h1>Your <span>Aspire</span><br />community hub</h1>
@@ -89,10 +94,14 @@
 }
 
 @code {
+
+    private bool _loadError = false;
     private NewsletterIssueSummaryDto? _latestIssue;
     private List<AspireReleaseDto>? _releases;
 
     protected override async Task OnInitializedAsync()
+{
+    try
     {
         var issuesTask = Api.GetNewsletterIssuesAsync();
         var releasesTask = Api.GetReleasesAsync();
@@ -100,4 +109,10 @@
         _latestIssue = (await issuesTask)?.FirstOrDefault();
         _releases = await releasesTask;
     }
+    catch (Exception ex)
+    {
+        // Log but don't crash — show empty state instead
+        _loadError = true;
+    }
+}
 }

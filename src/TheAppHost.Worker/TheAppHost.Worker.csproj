@@ -7,6 +7,10 @@
     <UserSecretsId>theapphost-worker</UserSecretsId>
   </PropertyGroup>
 
+<PropertyGroup>
+  <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0</ContainerBaseImage>
+</PropertyGroup>
+
   <ItemGroup>
   <PackageReference Include="Aspire.MongoDB.Driver" Version="13.2.0" />
   <PackageReference Include="Aspire.StackExchange.Redis" Version="13.2.0" />

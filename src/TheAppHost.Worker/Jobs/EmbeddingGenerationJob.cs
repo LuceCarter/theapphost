@@ -4,15 +4,19 @@ using TheAppHost.Data;
 
 namespace TheAppHost.Worker.Jobs;
 
-public class EmbeddingGenerationJob(
-    IServiceScopeFactory scopeFactory,
-    IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+public class EmbeddingGenerationJob(IServiceScopeFactory scopeFactory,
+    IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator,
     ILogger<EmbeddingGenerationJob> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
+        if (embeddingGenerator is null)
+        {
+            logger.LogWarning("Embedding generator not configured — job disabled");
+            return;
+        }
         while (!ct.IsCancellationRequested)
         {
             try

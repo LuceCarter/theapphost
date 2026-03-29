@@ -5,6 +5,11 @@
 
 <PageTitle>Newsletter — The App Host</PageTitle>
 
+@if (_loadError)
+{
+    <p class="empty">Unable to load content right now — please try again shortly.</p>
+}
+
 <div class="page-header">
     <h1>Newsletter</h1>
     <p>Weekly curated links, tutorials, and news from the .NET Aspire ecosystem.</p>
@@ -38,9 +43,18 @@ else
 
 @code {
     private List<NewsletterIssueSummaryDto>? _issues;
+    private bool _loadError = false;
 
     protected override async Task OnInitializedAsync()
     {
-        _issues = await Api.GetNewsletterIssuesAsync();
+        try
+        {
+            _issues = await Api.GetNewsletterIssuesAsync();
+        }
+        catch
+        {
+            _loadError = true;
+        }
+
     }
 }
