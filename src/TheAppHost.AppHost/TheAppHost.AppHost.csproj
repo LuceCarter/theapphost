@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="Aspire.AppHost.Sdk" Version="9.2.0" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>theapphost-apphost</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+  <PackageReference Include="Aspire.Hosting.AppHost" Version="13.2.0" />
+  <PackageReference Include="Aspire.Hosting.MongoDB" Version="13.2.0" />
+  <PackageReference Include="Aspire.Hosting.Redis" Version="13.2.0" />
+</ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheAppHost.Api\TheAppHost.Api.csproj" />
+    <ProjectReference Include="..\TheAppHost.Web\TheAppHost.Web.csproj" />
+    <ProjectReference Include="..\TheAppHost.Worker\TheAppHost.Worker.csproj" />
+    <ProjectReference Include="..\TheAppHost.Admin\TheAppHost.Admin.csproj" />
+  </ItemGroup>
+
+</Project>

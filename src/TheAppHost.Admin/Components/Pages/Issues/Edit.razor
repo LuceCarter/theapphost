@@ -1,0 +1,144 @@
+﻿@page "/issues/new"
+@page "/issues/{IssueNumber:int}/edit"
+@using TheAppHost.Shared.Constants
+@using TheAppHost.Shared.Models
+@using TheAppHost.Admin.Services
+@inject AdminApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>@(_isNew ? "New issue" : $"Edit issue #{IssueNumber}") — Admin</PageTitle>
+
+<div class="page-toolbar">
+    <h1>@(_isNew ? "New issue" : $"Edit #{IssueNumber}")</h1>
+    <a href="/issues" class="btn btn--secondary">← Back</a>
+</div>
+
+@if (_issue is not null)
+{
+    <div class="edit-form">
+        <div class="form-group">
+            <label>Issue number</label>
+            <input type="number" @bind="_issue.IssueNumber" />
+        </div>
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" @bind="_issue.Title" />
+        </div>
+        <div class="form-group">
+            <label>Intro</label>
+            <textarea rows="4" @bind="_issue.Intro"></textarea>
+        </div>
+
+        <div class="links-section">
+            <div class="section-toolbar">
+                <h2>Links (@_issue.Links.Count)</h2>
+                <button class="btn btn--secondary" @onclick="AddLink">Add link</button>
+            </div>
+
+            @foreach (var link in _issue.Links)
+            {
+                <div class="link-editor">
+                    <input placeholder="Title" @bind="link.Title" />
+                    <input placeholder="URL" @bind="link.Url" />
+                    <input placeholder="Author" @bind="link.Author" />
+                    <textarea placeholder="Summary" rows="2" @bind="link.Summary"></textarea>
+                    <select @bind="link.Category">
+                        @foreach (var cat in Enum.GetValues<LinkCategory>())
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    </select>
+                    <button class="btn btn--danger" @onclick="() => RemoveLink(link)">Remove</button>
+                </div>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(_message))
+        {
+            <p class="@(_success ? "success-message" : "error-message")">@_message</p>
+        }
+
+        <div class="form-actions">
+            <button class="btn btn--primary" @onclick="SaveAsync" disabled="@_saving">
+                @(_saving ? "Saving..." : "Save issue")
+            </button>
+            @if (!_isNew)
+            {
+                <button class="btn btn--secondary" @onclick="PublishAsync" disabled="@_saving">
+                    @(_issue.IsPublished ? "Unpublish" : "Publish")
+                </button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? IssueNumber { get; set; }
+
+    private NewsletterIssue? _issue;
+    private bool _isNew;
+    private bool _saving;
+    private bool _success;
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isNew = IssueNumber is null;
+
+        if (_isNew)
+        {
+            _issue = new NewsletterIssue { Links = [] };
+        }
+        else
+        {
+            _issue = await Api.GetIssueAsync(IssueNumber!.Value);
+        }
+    }
+
+    private void AddLink() =>
+        _issue!.Links.Add(new CuratedLink { SubmittedAt = DateTime.UtcNow });
+
+    private void RemoveLink(CuratedLink link) =>
+        _issue!.Links.Remove(link);
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _message = null;
+
+        try
+        {
+            if (_isNew)
+            {
+                var created = await Api.CreateIssueAsync(_issue!);
+                if (created is not null)
+                {
+                    Nav.NavigateTo($"/issues/{created.IssueNumber}/edit");
+                    return;
+                }
+            }
+            else
+            {
+                await Api.UpdateIssueAsync(_issue!.Id, _issue!);
+            }
+
+            _success = true;
+            _message = "Saved successfully.";
+        }
+        catch
+        {
+            _success = false;
+            _message = "Something went wrong — please try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        _issue!.IsPublished = !_issue.IsPublished;
+        await SaveAsync();
+    }
+}

@@ -1,0 +1,43 @@
+﻿@page "/"
+@using TheAppHost.Shared.DTOs
+@using TheAppHost.Shared.Models
+@using TheAppHost.Admin.Services
+@inject AdminApiClient Api
+
+<PageTitle>Dashboard — Admin</PageTitle>
+
+<h1>Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-label">Newsletter issues</span>
+        <span class="stat-value">@(_issues?.Count ?? 0)</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Pending submissions</span>
+        <span class="stat-value">@(_submissions?.Count ?? 0)</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Releases tracked</span>
+        <span class="stat-value">@(_releases?.Count ?? 0)</span>
+    </div>
+</div>
+
+@code {
+    private List<NewsletterIssueSummaryDto>? _issues;
+    private List<CommunitySubmission>? _submissions;
+    private List<AspireReleaseDto>? _releases;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var issuesTask = Api.GetIssuesAsync();
+        var submissionsTask = Api.GetPendingSubmissionsAsync();
+        var releasesTask = Api.GetReleasesAsync();
+
+        await Task.WhenAll(issuesTask, submissionsTask, releasesTask);
+
+        _issues = await issuesTask;
+        _submissions = await submissionsTask;
+        _releases = await releasesTask;
+    }
+}

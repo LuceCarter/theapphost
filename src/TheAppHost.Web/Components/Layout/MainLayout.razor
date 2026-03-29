@@ -1,0 +1,36 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Main">
+            <a href="/" class="site-logo">
+                <span class="logo-icon" aria-hidden="true">⬡</span>
+                <span class="logo-text">The App Host</span>
+            </a>
+            <div class="nav-links" role="list">
+                <a href="/newsletter" class="nav-link" role="listitem">Newsletter</a>
+                <a href="/releases" class="nav-link" role="listitem">Releases</a>
+                <a href="/community" class="nav-link" role="listitem">Community</a>
+                <a href="/submit" class="nav-link nav-link--cta" role="listitem">Submit a link</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+        @Body
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>The App Host — a community hub for .NET Aspire developers made with <span aria-label="love">🧡</span> by <a href="https://x.com/lucecarter1" target="_blank" rel="noopener noreferrer">Luce Carter</a></p>
+            <nav aria-label="Footer" class="footer-links">
+                <a href="/newsletter">Newsletter</a>
+                <a href="/releases">Releases</a>
+                <a href="https://aspire.dev" target="_blank" rel="noopener noreferrer">aspire.dev</a>
+                <a href="https://github.com/dotnet/aspire" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
+        </div>
+    </footer>
+</div>

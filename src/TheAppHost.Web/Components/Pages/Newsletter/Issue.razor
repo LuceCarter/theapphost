@@ -1,0 +1,61 @@
+﻿@page "/newsletter/{IssueNumber:int}"
+@using TheAppHost.Shared.Models
+@using TheAppHost.Shared.Constants
+@using TheAppHost.Web.Services
+@inject ApiClient Api
+
+<PageTitle>@(_issue?.Title ?? "Issue") — The App Host</PageTitle>
+
+@if (_issue is null)
+{
+    <p class="loading" role="status" aria-live="polite">Loading...</p>
+}
+else
+{
+    <article class="issue-detail">
+        <header class="issue-header">
+            <span class="issue-number">#@_issue.IssueNumber</span>
+            <h1>@_issue.Title</h1>
+            <p class="issue-intro">@_issue.Intro</p>
+            <time datetime="@_issue.PublishedAt.ToString("yyyy-MM-dd")">@_issue.PublishedAt.ToString("MMMM d, yyyy")</time>
+        </header>
+
+        @foreach (var category in _issue.Links.GroupBy(l => l.Category))
+        {
+            <section class="link-category" aria-labelledby="category-@category.Key.ToString().ToLower().Replace(" ", "-")">
+                <h2 id="category-@category.Key.ToString().ToLower().Replace(" ", "-")">@category.Key</h2>
+                <div class="link-list">
+                    @foreach (var link in category)
+                    {
+                        <div class="link-card">
+                            <a href="@link.Url" target="_blank" rel="noopener noreferrer" class="link-title" aria-label="@link.Title (opens in new tab)">
+                                @link.Title
+                            </a>
+                            <p class="link-summary">@link.Summary</p>
+                            <div class="link-meta">
+                                <span class="link-author">@link.Author</span>
+                                <div class="link-tags">
+                                    @foreach (var tag in link.Tags)
+                                    {
+                                        <span class="tag">@tag</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </article>
+}
+
+@code {
+    [Parameter] public int IssueNumber { get; set; }
+
+    private NewsletterIssue? _issue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _issue = await Api.GetNewsletterIssueAsync(IssueNumber);
+    }
+}

@@ -1,0 +1,60 @@
+﻿@page "/issues"
+@using TheAppHost.Shared.DTOs
+@using TheAppHost.Admin.Services
+@inject AdminApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Newsletter issues — Admin</PageTitle>
+
+<div class="page-toolbar">
+    <h1>Newsletter issues</h1>
+    <a href="/issues/new" class="btn btn--primary">New issue</a>
+</div>
+
+@if (_issues is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Links</th>
+                <th>Published</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var issue in _issues)
+            {
+                <tr>
+                    <td class="mono">@issue.IssueNumber</td>
+                    <td>@issue.Title</td>
+                    <td>@issue.LinkCount</td>
+                    <td>@issue.PublishedAt.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <span class="badge @(issue.LinkCount > 0 ? "badge--published" : "badge--draft")">
+                            @(issue.LinkCount > 0 ? "Ready" : "Empty")
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/issues/@issue.IssueNumber/edit" class="table-action">Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<NewsletterIssueSummaryDto>? _issues;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _issues = await Api.GetIssuesAsync();
+    }
+}

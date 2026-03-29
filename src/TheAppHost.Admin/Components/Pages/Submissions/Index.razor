@@ -1,0 +1,76 @@
+﻿@page "/submissions"
+@using TheAppHost.Admin.Services
+@using TheAppHost.Shared.Models
+@inject AdminApiClient Api
+
+<PageTitle>Submissions — Admin</PageTitle>
+
+<h1>Pending submissions</h1>
+
+@if (_submissions is null)
+{
+    <p>Loading...</p>
+}
+else if (_submissions.Count == 0)
+{
+    <p class="empty">No pending submissions.</p>
+}
+else
+{
+    <div class="submission-list">
+        @foreach (var sub in _submissions)
+        {
+            <div class="submission-card">
+                <div class="submission-header">
+                    <a href="@sub.Url" target="_blank" rel="noopener" class="submission-title">
+                        @sub.Title
+                    </a>
+                    <span class="badge">@sub.SuggestedCategory</span>
+                </div>
+                <p class="submission-desc">@sub.Description</p>
+                <div class="submission-meta">
+                    <span>By @sub.SubmittedBy</span>
+                    <span>@sub.SubmittedAt.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="submission-actions">
+                    <button class="btn btn--primary"
+                            @onclick="() => ApproveAsync(sub.Id)"
+                            disabled="@_processing.Contains(sub.Id)">
+                        Approve
+                    </button>
+                    <button class="btn btn--danger"
+                            @onclick="() => RejectAsync(sub.Id)"
+                            disabled="@_processing.Contains(sub.Id)">
+                        Reject
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<CommunitySubmission>? _submissions;
+    private HashSet<string> _processing = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _submissions = await Api.GetPendingSubmissionsAsync();
+    }
+
+    private async Task ApproveAsync(string id)
+    {
+        _processing.Add(id);
+        await Api.ApproveSubmissionAsync(id);
+        _submissions?.RemoveAll(s => s.Id == id);
+        _processing.Remove(id);
+    }
+
+    private async Task RejectAsync(string id)
+    {
+        _processing.Add(id);
+        await Api.RejectSubmissionAsync(id);
+        _submissions?.RemoveAll(s => s.Id == id);
+        _processing.Remove(id);
+    }
+}

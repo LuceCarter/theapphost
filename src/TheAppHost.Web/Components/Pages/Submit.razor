@@ -1,0 +1,100 @@
+﻿@page "/submit"
+@using TheAppHost.Shared.Constants
+@using TheAppHost.Shared.DTOs
+@using TheAppHost.Web.Services
+@inject ApiClient Api
+@rendermode InteractiveServer
+
+<PageTitle>Submit a link — The App Host</PageTitle>
+
+<div class="page-header">
+    <h1>Submit a link</h1>
+    <p>Share something useful with the Aspire community. Approved submissions may appear in the next newsletter.</p>
+</div>
+
+@if (_submitted)
+{
+    <div class="success-message" role="status" aria-live="polite">
+        <h2>Thanks for your submission!</h2>
+        <p>We'll review it and consider it for the next newsletter issue.</p>
+        <button class="btn btn--secondary" @onclick="Reset">Submit another</button>
+    </div>
+}
+else
+{
+    <div class="form-container">
+        <div class="form-group">
+            <label for="title">Title <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <input id="title" type="text" @bind="_request.Title" placeholder="What's the title of this resource?" required aria-required="true" />
+        </div>
+        <div class="form-group">
+            <label for="url">URL <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <input id="url" type="url" @bind="_request.Url" placeholder="https://" required aria-required="true" />
+        </div>
+        <div class="form-group">
+            <label for="description">Description <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+            <textarea id="description" @bind="_request.Description" placeholder="Briefly describe why this is worth reading..." rows="4" required aria-required="true"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" @bind="_request.SuggestedCategory">
+                @foreach (var category in Enum.GetValues<LinkCategory>())
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="name">Your name</label>
+            <input id="name" type="text" @bind="_request.SubmittedBy" placeholder="How should we credit you?" />
+        </div>
+        <div class="form-group">
+            <label for="email">Your email</label>
+            <input id="email" type="email" @bind="_request.SubmitterEmail" placeholder="Not published — only used if we have questions" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <p class="error-message" role="alert">@_error</p>
+        }
+
+        <button class="btn btn--primary" @onclick="SubmitAsync" disabled="@_submitting" aria-busy="@_submitting">
+            @(_submitting ? "Submitting..." : "Submit")
+        </button>
+    </div>
+}
+
+@code {
+    private SubmissionRequestDto _request = new();
+    private bool _submitted;
+    private bool _submitting;
+    private string? _error;
+
+    private async Task SubmitAsync()
+    {
+        _submitting = true;
+        _error = null;
+
+        try
+        {
+            var response = await Api.SubmitLinkAsync(_request);
+            _submitted = response.IsSuccessStatusCode;
+            if (!_submitted)
+                _error = "Something went wrong — please try again.";
+        }
+        catch
+        {
+            _error = "Something went wrong — please try again.";
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private void Reset()
+    {
+        _request = new();
+        _submitted = false;
+    }
+}

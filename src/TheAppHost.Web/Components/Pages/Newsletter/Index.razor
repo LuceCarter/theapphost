@@ -1,0 +1,46 @@
+﻿@page "/newsletter"
+@using TheAppHost.Shared.DTOs
+@using TheAppHost.Web.Services
+@inject ApiClient Api
+
+<PageTitle>Newsletter — The App Host</PageTitle>
+
+<div class="page-header">
+    <h1>Newsletter</h1>
+    <p>Weekly curated links, tutorials, and news from the .NET Aspire ecosystem.</p>
+</div>
+
+@if (_issues is null)
+{
+    <p class="loading" role="status" aria-live="polite">Loading issues...</p>
+}
+else if (_issues.Count == 0)
+{
+    <p class="empty" role="status">No issues published yet — check back soon.</p>
+}
+else
+{
+    <div class="issue-grid">
+        @foreach (var issue in _issues)
+        {
+            <a href="/newsletter/@issue.IssueNumber" class="issue-card">
+                <span class="issue-number">#@issue.IssueNumber</span>
+                <h2>@issue.Title</h2>
+                <p>@issue.Intro</p>
+                <div class="issue-meta">
+                    <span>@issue.LinkCount links</span>
+                    <time datetime="@issue.PublishedAt.ToString("yyyy-MM-dd")">@issue.PublishedAt.ToString("MMMM d, yyyy")</time>
+                </div>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private List<NewsletterIssueSummaryDto>? _issues;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _issues = await Api.GetNewsletterIssuesAsync();
+    }
+}

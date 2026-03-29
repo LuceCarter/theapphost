@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>theapphost-admin</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis" Version="13.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TheAppHost.ServiceDefaults\TheAppHost.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\TheAppHost.Shared\TheAppHost.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Components/Pages/Issues/" />
+    <Folder Include="Components/Pages/Submissions/" />
+    <Folder Include="Services/" />
+  </ItemGroup>
+
+</Project>

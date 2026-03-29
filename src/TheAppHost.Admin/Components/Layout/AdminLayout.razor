@@ -1,0 +1,21 @@
+﻿@inherits LayoutComponentBase
+
+<div class="admin-page">
+    <aside class="admin-sidebar">
+        <div class="admin-logo">
+            <span>⬡</span> Admin
+        </div>
+        <nav class="admin-nav">
+            <a href="/" class="admin-nav-link">Dashboard</a>
+            <a href="/issues" class="admin-nav-link">Newsletter issues</a>
+            <a href="/submissions" class="admin-nav-link">Submissions</a>
+            <a href="/releases" class="admin-nav-link">Releases</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-content">
+            @Body
+        </div>
+    </main>
+</div>

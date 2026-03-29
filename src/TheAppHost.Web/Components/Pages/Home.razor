@@ -1,0 +1,103 @@
+﻿@page "/"
+@using TheAppHost.Shared.DTOs
+@using TheAppHost.Web
+@using TheAppHost.Web.Services
+@inject ApiClient Api
+
+<PageTitle>The App Host — Aspire community newsletter and release tracker</PageTitle>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Your <span>Aspire</span><br />community hub</h1>
+        <p class="hero-subtitle">
+            Weekly curated links, release tracking, and everything
+            happening in the .NET Aspire ecosystem — written for developers,
+            by developers.
+        </p>
+        <div class="hero-actions">
+            <a href="/newsletter" class="btn btn--primary">Read the newsletter</a>
+            <a href="/releases" class="btn btn--secondary">Latest releases</a>
+        </div>
+    </div>
+
+    <div class="hero-code" role="img" aria-label="Example AppHost.cs showing .NET Aspire wiring up a MongoDB Atlas database and API project">
+        <div class="code-toolbar" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-filename">AppHost.cs</span>
+        </div>
+        <pre
+        class="code-body" aria-hidden="true"><code><span class="code-keyword">var</span> <span class="code-variable">builder</span> <span class="code-keyword">=</span> <span class="code-type">DistributedApplication</span><span class="code-variable">.CreateBuilder(args);</span>
+
+<span class="code-keyword">var</span> <span class="code-variable">mongo</span> <span class="code-keyword">=</span> <span class="code-variable">builder.</span><span class="code-method">AddMongoDBAtlas</span><span class="code-variable">(</span><span class="code-string">"mongo"</span><span class="code-variable">)</span>
+    <span class="code-variable">.</span><span class="code-method">AddDatabase</span><span class="code-variable">(</span><span class="code-string">"apphost-db"</span><span class="code-variable">);</span>
+
+<span class="code-keyword">var</span> <span class="code-variable">api</span> <span class="code-keyword">=</span> <span class="code-variable">builder.</span><span class="code-method">AddProject</span><span class="code-variable">&lt;</span><span class="code-type">Projects.TheAppHost_Api</span><span class="code-variable">&gt;(</span><span class="code-string">"api"</span><span class="code-variable">)</span>
+    <span class="code-variable">.</span><span class="code-method">WithReference</span><span class="code-variable">(mongo)</span>
+    <span class="code-variable">.</span><span class="code-method">WaitFor</span><span class="code-variable">(mongo);</span>
+
+<span class="code-variable">builder.</span><span class="code-method">Build</span><span class="code-variable">().</span><span class="code-method">Run</span><span class="code-variable">();</span><span class="code-cursor" aria-hidden="true"></span></code></pre>
+    </div>
+</section>
+
+@if (_latestIssue is not null)
+{
+    <section class="latest-issue" aria-labelledby="latest-issue-heading">
+        <div class="section-header">
+            <h2 id="latest-issue-heading">Latest issue</h2>
+            <a href="/newsletter" class="view-all">View all issues →</a>
+        </div>
+        <a href="/newsletter/@_latestIssue.IssueNumber" class="issue-card">
+            <span class="issue-number">#@_latestIssue.IssueNumber</span>
+            <h3>@_latestIssue.Title</h3>
+            <p>@_latestIssue.Intro</p>
+            <div class="issue-meta">
+                <span>@_latestIssue.LinkCount links</span>
+                <time datetime="@_latestIssue.PublishedAt.ToString("yyyy-MM-dd")">@_latestIssue.PublishedAt.ToString("MMMM d, yyyy")</time>
+            </div>
+        </a>
+    </section>
+}
+
+@if (_releases is not null && _releases.Count > 0)
+{
+    <section class="releases-preview" aria-labelledby="latest-releases-heading">
+        <div class="section-header">
+            <h2 id="latest-releases-heading">Latest releases</h2>
+            <a href="/releases" class="view-all">View all releases →</a>
+        </div>
+        <div class="release-timeline">
+            @foreach (var release in _releases.Take(4))
+            {
+                <div class="release-item">
+                    <a href="/releases/@release.Version" class="release-card">
+                        <div class="release-card-header">
+                            <span class="release-version">@release.Version</span>
+                            @if (release.IsPrerelease)
+                            {
+                                <span class="badge badge--preview">preview</span>
+                            }
+                        </div>
+                        <div class="release-name">@release.Name</div>
+                        <time class="release-date" datetime="@release.PublishedAt.ToString("yyyy-MM-dd")">@release.PublishedAt.ToString("MMM d, yyyy")</time>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private NewsletterIssueSummaryDto? _latestIssue;
+    private List<AspireReleaseDto>? _releases;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var issuesTask = Api.GetNewsletterIssuesAsync();
+        var releasesTask = Api.GetReleasesAsync();
+        await Task.WhenAll(issuesTask, releasesTask);
+        _latestIssue = (await issuesTask)?.FirstOrDefault();
+        _releases = await releasesTask;
+    }
+}

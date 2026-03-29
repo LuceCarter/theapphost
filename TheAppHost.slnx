@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TheAppHost.Admin/TheAppHost.Admin.csproj" />
+    <Project Path="src/TheAppHost.Api/TheAppHost.Api.csproj" />
+    <Project Path="src/TheAppHost.AppHost/TheAppHost.AppHost.csproj" />
+    <Project Path="src/TheAppHost.Data/TheAppHost.Data.csproj" />
+    <Project Path="src/TheAppHost.ServiceDefaults/TheAppHost.ServiceDefaults.csproj" />
+    <Project Path="src/TheAppHost.Shared/TheAppHost.Shared.csproj" />
+    <Project Path="src/TheAppHost.Web/TheAppHost.Web.csproj" />
+    <Project Path="src/TheAppHost.Worker/TheAppHost.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TheAppHost.Tests.E2E/TheAppHost.Tests.E2E.csproj" />
+    <Project Path="tests/TheAppHost.Tests/TheAppHost.Tests.csproj" />
+  </Folder>
+</Solution>
