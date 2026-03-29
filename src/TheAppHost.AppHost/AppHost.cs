@@ -3,7 +3,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 // MongoDB Atlas Local container (via LuceCarter/aspire fork - PR #2)
 // Provides a full Atlas-compatible local instance, including Vector Search.
 // Switch to the official Aspire.Hosting.MongoDB package once the PR merges.
-var mongo = builder.AddMongoDB("mongoDB")
+var mongo = builder.AddMongoDB("mongodb")
 .WithMongoExpress()
 .WithDataVolume()
     .AddDatabase("apphost-db");
